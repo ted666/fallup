@@ -178,11 +178,48 @@ export function createWorld(random) {
     }
   }
 
+  /**
+   * Cut a stair from the surface down to each buried lower shard, so mining one out is a walk back
+   * up, not a pit to be stuck in. The steps run inward from the shard's column, one block down and
+   * one block toward the middle per step, each with three blocks of headroom.
+   */
+  function carveSeams() {
+    const { center } = GROUND;
+    for (const shard of state.shards) {
+      if (shard.upper) continue;
+      const { x, y, z } = shard;
+      const top = topBelow(x, z, SKY_LINE - 8);
+      if (top <= y) continue;
+      const steps = Math.min(8, top - y);
+      const towardX = center - x;
+      const towardZ = center - z;
+      const dx = Math.abs(towardX) > Math.abs(towardZ) ? Math.sign(towardX) : 0;
+      const dz = dx === 0 ? Math.sign(towardZ) : 0;
+      let open = dx !== 0 || dz !== 0;
+      for (let i = 0; i < steps && open; i += 1) {
+        const floor = top - i;
+        const cx = x + dx * (steps - i);
+        const cz = z + dz * (steps - i);
+        if (!solid(cx, floor, cz)) open = false;
+        for (let up = 1; up <= 3; up += 1) if (get(cx, floor + up, cz) === SUNSHARD) open = false;
+      }
+      if (!open) continue;
+      for (let i = 0; i < steps; i += 1) {
+        const floor = top - i;
+        const cx = x + dx * (steps - i);
+        const cz = z + dz * (steps - i);
+        for (let up = 1; up <= 3; up += 1) set(cx, floor + up, cz, AIR);
+      }
+      for (let up = 1; up <= 3; up += 1) set(x, y + up, z, AIR);
+    }
+  }
+
   function generate() {
     cells.fill(AIR);
     growLowerIsland();
     growInvertedIsland();
     hideShards();
+    carveSeams();
     for (let cy = 0; cy < chunksY; cy += 1) {
       for (let cx = 0; cx < chunksX; cx += 1) {
         for (let cz = 0; cz < chunksZ; cz += 1) mark(cx, cy, cz);

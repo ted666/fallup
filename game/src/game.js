@@ -1,7 +1,7 @@
 // The rules of a run: the two islands, the player, the shard hunt, the hearts, and the ways a run
 // ends — the Beacon placed, or the last heart spent on the void. One step advances the player, the
 // aimed block, the dig or place the mouse asked for, and the fall into (or out of) the sky.
-import { AIR, BEACON, HEARTS, HOTBAR, SHARD_TOTAL, SPAWN, SUNSHARD, VOID } from './config.js';
+import { AIR, BEACON, HEARTS, HOTBAR, SHARD_TOTAL, SKY_LINE, SPAWN, SUNSHARD, VOID } from './config.js';
 import { createPlayer } from './player.js';
 import { createWorld } from './world.js';
 
@@ -94,13 +94,25 @@ export function createGame(random) {
     return true;
   }
 
+  /** The Beacon only hangs beneath the island above the sky line, so the run has to climb for it. */
+  function beaconHangs(target) {
+    return target.py + 1 >= SKY_LINE && world.solid(target.px, target.py + 1, target.pz);
+  }
+
   function placeBlock() {
     const target = run.target;
     if (!target) return false;
     const bar = hotbar();
     const id = bar[Math.min(run.slot, bar.length - 1)];
     if (id === undefined) return false;
-    if (actor.overlapsCell(target.px, target.py, target.pz)) return false;
+    if (id === BEACON && !beaconHangs(target)) {
+      say('The Beacon must hang under the island above the sky line.', 3.5);
+      return false;
+    }
+    if (actor.overlapsCell(target.px, target.py, target.pz)) {
+      if (id === BEACON) say('Step aside — the Beacon needs that space.', 3.5);
+      return false;
+    }
     if (!world.place(target.px, target.py, target.pz, id)) return false;
     run.placed += 1;
     if (id === BEACON) {

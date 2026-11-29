@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const base = process.argv[2] ?? 'http://localhost:8080';
 const scenes = [
-  { name: '1-start.jpg', shot: 'start' },
+  { name: '1-cover.jpg', shot: 'cover' },
   { name: '2-play.jpg', shot: 'play' },
   { name: '3-fall.jpg', shot: 'fall' },
   { name: '4-end.jpg', shot: 'end' },

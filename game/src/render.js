@@ -1,6 +1,7 @@
 // The 3D picture: a WebGL scene holding one mesh per chunk of the block grid, a dusk sky dome with
 // stars and a moon, the camera on the player's eye (rolled over when gravity is up), and the
-// outline of the block being aimed at. Chunks are only rebuilt when the world says they changed.
+// outline of the block being aimed at. A staged screenshot may pull the camera back and show the
+// traveler as a small blocky figure, which is the only time the game draws the player.
 import { GROUND, SKY_LINE } from './config.js';
 import { MODE_PLAY, MODE_TITLE } from './game.js';
 import { buildChunkGeometry } from './mesher.js';
@@ -164,6 +165,33 @@ export function createRenderer(canvas, world) {
   beaconFlare.visible = false;
   scene.add(beaconFlare);
 
+  // ---- the traveler: only drawn for a staged cover shot, where the camera is pulled back ----
+  const traveler = (() => {
+    const group = new THREE.Group();
+    const skin = new THREE.MeshLambertMaterial({ color: 0xd7a07a });
+    const coat = new THREE.MeshLambertMaterial({ color: 0x54688f });
+    const gold = new THREE.MeshLambertMaterial({ color: 0xe6b458 });
+    const pack = new THREE.MeshLambertMaterial({ color: 0x6b4544 });
+    const box = (w, h, d, material, x, y, z) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, y, z);
+      group.add(mesh);
+    };
+    box(0.21, 0.72, 0.24, coat, -0.13, 0.36, 0);
+    box(0.21, 0.72, 0.24, coat, 0.13, 0.36, 0);
+    box(0.5, 0.6, 0.28, coat, 0, 1.03, 0);
+    box(0.54, 0.09, 0.3, gold, 0, 0.75, 0);
+    box(0.3, 0.16, 0.3, pack, 0, 1.29, 0.06);
+    box(0.38, 0.36, 0.18, pack, 0, 1.05, 0.22);
+    box(0.15, 0.58, 0.18, coat, -0.33, 1.05, 0);
+    box(0.15, 0.58, 0.18, coat, 0.33, 1.05, 0);
+    box(0.36, 0.34, 0.34, skin, 0, 1.55, 0);
+    box(0.4, 0.12, 0.38, gold, 0, 1.71, 0);
+    group.visible = false;
+    scene.add(group);
+    return group;
+  })();
+
   // ---- the aimed block ----
   const highlight = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006, 1.006, 1.006)),
@@ -187,6 +215,18 @@ export function createRenderer(canvas, world) {
   }
 
   function updateCamera(game) {
+    if (game.view) {
+      camera.position.set(game.view.eye[0], game.view.eye[1], game.view.eye[2]);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(game.view.look[0], game.view.look[1], game.view.look[2]);
+      camera.fov = game.view.fov ?? 78;
+      camera.updateProjectionMatrix();
+      return;
+    }
+    if (camera.fov !== 78) {
+      camera.fov = 78;
+      camera.updateProjectionMatrix();
+    }
     if (game.run.mode === MODE_TITLE) {
       const t = game.clock.time;
       const angle = t * 0.07 + 2.35;
@@ -209,6 +249,12 @@ export function createRenderer(canvas, world) {
     syncChunks();
     resize();
     updateCamera(game);
+    const player = game.player;
+    traveler.visible = Boolean(game.view);
+    if (traveler.visible) {
+      traveler.position.set(player.x, player.y, player.z);
+      traveler.rotation.set(0, player.yaw, player.gravity > 0 ? Math.PI : 0, 'YXZ');
+    }
     dome.position.copy(camera.position);
     stars.position.copy(camera.position);
     skyline.visible = game.run.mode !== MODE_TITLE;

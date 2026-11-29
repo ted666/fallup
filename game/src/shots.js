@@ -1,8 +1,9 @@
-// The four staged frames behind ?shot=start|play|fall|end, each a real render of a real world.
-// start: the title over both islands. play: first person at the lower rim with a tower climbing
-// toward the sky line, the inverted island overhead. fall: standing on the underside of that
-// island, gravity up, the lower island hanging in the sky beneath your feet. end: the lit Beacon.
-import { BEACON, INVERTED, PLAYER, SLATE } from './config.js';
+// The four staged frames behind ?shot=cover|play|fall|end, each a real render of a real world.
+// cover: the traveler on a tower between the islands, the inverted one hanging overhead. play: first
+// person at the lower rim with a tower climbing toward the sky line. fall: standing on the underside
+// of that island, gravity up, the lower island in the sky beneath your feet. end: the lit Beacon,
+// hung under the sky island where the run has to carry it.
+import { BEACON, INVERTED, PLAYER, SAND, SLATE } from './config.js';
 import { MODE_TITLE, MODE_WON } from './game.js';
 
 function settle(game, steps = 8) {
@@ -32,6 +33,31 @@ export function stageShot(name, game) {
   game.begin();
   if (name === 'start') {
     game.run.mode = MODE_TITLE;
+    return;
+  }
+
+  if (name === 'cover') {
+    // The traveler halfway up a tower of slate, standing in the gap between the lower island and
+    // the one overhead, with the camera pulled back and level so both islands and the HUD are in
+    // one frame: the inverted island above, the traveler and their climb at the center, the turf
+    // below.
+    const x = 24;
+    const z = 34;
+    const top = game.world.topBelow(x, z, 20);
+    for (let y = top + 1; y <= top + 11; y += 1) game.world.place(x, y, z, SLATE);
+    game.world.place(x, top + 12, z, SAND);
+    game.world.place(x + 1, top + 1, z, SLATE);
+    game.world.place(x + 1, top + 2, z, SLATE);
+    game.actor.placeAt(x + 0.5, top + 13.002, z + 0.5);
+    game.player.yaw = Math.PI * 0.84;
+    game.player.pitch = 0.5;
+    game.player.gravity = -1;
+    game.run.shards = 2;
+    game.run.time = 63;
+    game.run.dug = 19;
+    game.run.placed = 22;
+    game.view = { eye: [33, 24, 55], look: [24, 24.5, 33], fov: 105 };
+    settle(game, 4);
     return;
   }
 
@@ -66,14 +92,20 @@ export function stageShot(name, game) {
     return;
   }
 
-  // end: a pedestal with the lit Beacon on it, framed to the side of the win card.
-  game.world.place(25, 12, 29, SLATE);
-  game.world.place(25, 13, 29, SLATE);
-  game.world.place(25, 14, 29, BEACON);
-  game.actor.walkTo(23.5, 33.5, 0);
-  game.player.yaw = 0.03;
-  game.player.pitch = 0.12;
-  game.run.beaconAt = { x: 25.5, y: 14.5, z: 29.5 };
+  // end: the Beacon hung under the inverted island, the traveler beneath it with gravity up.
+  const x = 21;
+  const z = 31;
+  const bottom = game.world.firstSolid(x, z, INVERTED.underside - 3);
+  const bx = 27;
+  const bz = 29;
+  const bBottom = game.world.firstSolid(bx, bz, INVERTED.underside - 3);
+  game.world.place(bx, bBottom - 1, bz, BEACON);
+  game.actor.placeAt(x + 0.5, bottom - PLAYER.height - 0.002, z + 0.5);
+  game.player.gravity = 1;
+  game.player.yaw = 2.5;
+  settle(game, 2);
+  game.run.beaconAt = { x: bx + 0.5, y: bBottom - 0.5, z: bz + 0.5 };
+  game.view = { eye: [33, 32, 42], look: [26, 38, 30], fov: 70 };
   game.run.shards = 6;
   game.run.beacon = true;
   game.run.time = 214;

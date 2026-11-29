@@ -1,5 +1,6 @@
-// The DOM layer over the WebGL view: shard count, hearts and clock, the hotbar of carried block
-// kinds, the crosshair, a short message line, and the title, pause, win and lost cards.
+// The DOM layer over the WebGL view: shard count, hearts and clock, the compass that points at
+// the nearest shard still buried, the hotbar of carried block kinds, the crosshair, a short
+// message line, and the title, pause, win and lost cards.
 import { BLOCKS, HEARTS, SHARD_TOTAL } from './config.js';
 import { MODE_PAUSED, MODE_PLAY, MODE_TITLE, MODE_WON } from './game.js';
 
@@ -29,6 +30,9 @@ export function createHud() {
   const message = document.getElementById('message');
   const hotbar = document.getElementById('hotbar');
   const crosshair = document.getElementById('crosshair');
+  const compass = document.getElementById('compass');
+  const needle = document.getElementById('needle');
+  const compassText = document.getElementById('compassText');
   let slotsFor = -1;
   let screenMode = null;
   let handler = () => {};
@@ -83,6 +87,44 @@ export function createHud() {
     }
   }
 
+  /** The compass: the needle swings to the nearest shard still in the ground, rolled with gravity. */
+  function updateCompass(game) {
+    const { run } = game;
+    const player = game.player;
+    const shards = game.world.state.shards;
+    if (shards.length === 0) {
+      compass.classList.add('show');
+      needle.style.transform = 'rotate(0deg)';
+      compassText.textContent = run.beacon ? 'beacon ready' : 'all shards found';
+      compassText.classList.add('done');
+      return;
+    }
+    const eye = game.actor.eyeY();
+    let best = null;
+    let bestDistance = Infinity;
+    for (const shard of shards) {
+      const dx = shard.x + 0.5 - player.x;
+      const dy = shard.y + 0.5 - eye;
+      const dz = shard.z + 0.5 - player.z;
+      const distance = Math.hypot(dx, dy, dz);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = { dx, dy, dz };
+      }
+    }
+    const cos = Math.cos(player.yaw);
+    const sin = Math.sin(player.yaw);
+    const side = best.dx * cos + best.dz * -sin;
+    const ahead = best.dx * -sin + best.dz * -cos;
+    const roll = player.gravity > 0 ? 180 : 0;
+    const bearing = (Math.atan2(side, ahead) * 180) / Math.PI + roll;
+    needle.style.transform = `rotate(${bearing.toFixed(1)}deg)`;
+    const lift = best.dy > 2 ? 'above' : best.dy < -2 ? 'below' : 'level';
+    compassText.textContent = `${Math.round(bestDistance)}m ${lift}`;
+    compassText.classList.remove('done');
+    compass.classList.add('show');
+  }
+
   function update(game) {
     const { run } = game;
     const inGame = run.mode === MODE_PLAY || run.mode === MODE_PAUSED;
@@ -95,6 +137,7 @@ export function createHud() {
       message.textContent = run.message;
       message.classList.toggle('show', Boolean(run.message));
       crosshair.classList.toggle('hidden', run.mode !== MODE_PLAY);
+      updateCompass(game);
       const bar = hotbar.children;
       for (let i = 0; i < bar.length; i += 1) bar[i].classList.toggle('on', i === run.slot);
     }
