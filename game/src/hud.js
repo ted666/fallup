@@ -33,14 +33,26 @@ export function createHud() {
   const compass = document.getElementById('compass');
   const needle = document.getElementById('needle');
   const compassText = document.getElementById('compassText');
+  const hurt = document.getElementById('hurt');
+  const sound = document.getElementById('sound');
   let slotsFor = -1;
   let screenMode = null;
+  let lastHearts = HEARTS;
   let handler = () => {};
 
   screen.addEventListener('click', (event) => {
     const button = event.target.closest('[data-action]');
     handler(button ? button.dataset.action : screenMode === MODE_PAUSED ? 'resume' : 'start');
   });
+
+  /** A red flash over the view and a pulse of the heart row: the cost of a fall is felt, not read. */
+  function flashHurt() {
+    hurt.classList.remove('hit');
+    hearts.classList.remove('hit');
+    void hurt.offsetWidth;
+    hurt.classList.add('hit');
+    hearts.classList.add('hit');
+  }
 
   function buildHotbar(bar) {
     if (bar.length === slotsFor) return;
@@ -59,7 +71,7 @@ export function createHud() {
           <h1>FALLUP</h1>
           <p class="tag">Gravity turns over at the sky line. Stack blocks, climb past it, and the sky drops you onto the island hanging above — then bring six sunshards home.</p>
           <p class="tag">Three hearts. Fall off the edge and the sky returns you at the spawn, one heart lighter; spend the last and the run is over.</p>
-          <p class="controls">WASD walk · Space jump · mouse look · left click mine · right click build · 1–4 pick a block</p>
+          <p class="controls">WASD walk · Space jump · mouse look · left click mine · right click build · 1–4 pick a block · M mute</p>
           <button data-action="start">Step off the ground</button>
         </div>`;
     } else if (run.mode === MODE_PAUSED) {
@@ -133,6 +145,8 @@ export function createHud() {
     if (inGame) {
       buildHotbar(game.hotbar());
       shards.textContent = `${run.shards} / ${SHARD_TOTAL} sunshards`;
+      if (run.hearts < lastHearts && run.mode === MODE_PLAY) flashHurt();
+      lastHearts = run.hearts;
       hearts.textContent = '♥'.repeat(run.hearts) + '♡'.repeat(Math.max(0, HEARTS - run.hearts));
       clock.textContent = formatTime(run.time);
       message.textContent = run.message;
@@ -151,6 +165,10 @@ export function createHud() {
 
   return {
     update,
+    setMuted(value) {
+      sound.textContent = value ? '♪ sound off' : '♪ sound on';
+      sound.classList.toggle('off', Boolean(value));
+    },
     onAction(fn) {
       handler = fn;
     },

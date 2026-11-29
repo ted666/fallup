@@ -1,8 +1,9 @@
 // The four staged frames behind ?shot=cover|play|fall|end, each a real render of a real world.
 // cover: the traveler on a tower between the islands, the inverted one hanging overhead. play: first
-// person at the lower rim with a tower climbing toward the sky line. fall: standing on the underside
-// of that island, gravity up, the lower island in the sky beneath your feet. end: the lit Beacon,
-// hung under the sky island where the run has to carry it.
+// person at the lower rim with a tower climbing toward the sky line. fall: the traveler standing on
+// the underside of that island, gravity up, hanging upside down beneath its grass — the camera pulled
+// back so the inversion is unmistakable. end: the lit Beacon, hung under the sky island where the run
+// has to carry it, framed above the win card.
 import { BEACON, INVERTED, PLAYER, SAND, SLATE } from './config.js';
 import { MODE_TITLE, MODE_WON } from './game.js';
 
@@ -67,7 +68,7 @@ export function stageShot(name, game) {
     pillar(game, 15, 30, 5, SLATE);
     game.actor.walkTo(24.5, 38.5, 0);
     game.player.yaw = 0.24;
-    game.player.pitch = 0.3;
+    game.player.pitch = 0.34;
     game.run.time = 96;
     game.run.dug = 23;
     game.run.placed = 18;
@@ -76,15 +77,16 @@ export function stageShot(name, game) {
   }
 
   if (name === 'fall') {
-    // Stand on the underside of the inverted island: gravity is up here, so the island is
-    // underfoot and the lower island hangs in the sky above.
+    // The traveler stands on the underside of the inverted island, gravity up, so the body hangs
+    // down from the grass overhead; the camera is pulled below the island to show the inversion.
     const x = 24;
     const z = 29;
     const bottom = game.world.firstSolid(x, z, INVERTED.underside - 3);
     game.actor.placeAt(x + 0.5, bottom - PLAYER.height - 0.002, z + 0.5);
     game.player.gravity = 1;
-    settle(game);
-    aimAt(game, 24, 24, 2);
+    game.player.yaw = Math.PI;
+    settle(game, 10);
+    game.view = { eye: [26, 37, 37.5], look: [24.5, 42.8, 29.5], fov: 66 };
     game.run.time = 148;
     game.run.shards = 1;
     game.run.dug = 32;
@@ -94,7 +96,7 @@ export function stageShot(name, game) {
 
   // end: the Beacon hung under the inverted island, the traveler beneath it with gravity up.
   const x = 21;
-  const z = 31;
+  const z = 29;
   const bottom = game.world.firstSolid(x, z, INVERTED.underside - 3);
   const bx = 27;
   const bz = 29;
@@ -105,7 +107,7 @@ export function stageShot(name, game) {
   game.player.yaw = 2.5;
   settle(game, 2);
   game.run.beaconAt = { x: bx + 0.5, y: bBottom - 0.5, z: bz + 0.5 };
-  game.view = { eye: [33, 32, 42], look: [26, 38, 30], fov: 70 };
+  game.view = { eye: [24, 34, 42], look: [27.5, 37.8, 29.5], fov: 60 };
   game.run.shards = 6;
   game.run.beacon = true;
   game.run.time = 214;

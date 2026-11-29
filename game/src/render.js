@@ -243,6 +243,13 @@ export function createRenderer(canvas, world) {
     const player = game.player;
     camera.position.set(player.x, game.actor.eyeY(), player.z);
     camera.rotation.set(player.pitch * -player.gravity, player.yaw, player.gravity > 0 ? Math.PI : 0, 'YXZ');
+    // A spent heart shakes the view for a moment, so the fall lands in the body as well as the HUD.
+    if (game.run.hurt > 0) {
+      const t = game.clock.time;
+      const amount = game.run.hurt * 0.12;
+      camera.position.x += Math.sin(t * 73) * amount;
+      camera.position.y += Math.sin(t * 101 + 1.3) * amount;
+    }
   }
 
   function draw(game) {

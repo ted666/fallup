@@ -39,6 +39,14 @@ function boot() {
   window.addEventListener('pointerdown', wake);
   window.addEventListener('keydown', wake);
 
+  hud.setMuted(audio.muted);
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'KeyM' || event.repeat) return;
+    audio.toggleMuted();
+    hud.setMuted(audio.muted);
+    if (game.run.mode === MODE_PLAY) game.say(audio.muted ? 'Sound off — M toggles it' : 'Sound on', 1.8);
+  });
+
   hud.onAction((action) => {
     audio.unlock();
     if (action === 'resume') {

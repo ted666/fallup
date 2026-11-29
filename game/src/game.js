@@ -31,6 +31,7 @@ export function createGame(random) {
     message: '',
     messageFor: 0,
     target: null,
+    hurt: 0,
   };
   let digClock = 0;
   let placeClock = 0;
@@ -75,6 +76,7 @@ export function createGame(random) {
       message: '',
       messageFor: 0,
       target: null,
+      hurt: 0,
     });
     digClock = 0;
     placeClock = 0;
@@ -150,6 +152,8 @@ export function createGame(random) {
       return;
     }
     respawn();
+    run.hurt = 0.6;
+    emit('hurt');
     say('The sky spat you back — a heart lost.', 3);
   }
 
@@ -176,6 +180,7 @@ export function createGame(random) {
       run.messageFor -= dt;
       if (run.messageFor <= 0) run.message = '';
     }
+    if (run.hurt > 0) run.hurt = Math.max(0, run.hurt - dt);
     if (run.mode === MODE_PLAY && (actor.player.y < VOID.below || actor.player.y > VOID.above)) fallOut();
   }
 

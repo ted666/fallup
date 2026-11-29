@@ -1,0 +1,14 @@
+PASS  sound starts on in the HUD — label "♪ sound on"
+PASS  M mutes the audio and the HUD says so — muted true, label "♪ sound off"
+PASS  muting reports itself in the message line — message "Sound off — M toggles it"
+PASS  M unmutes again — muted false, label "♪ sound on"
+PASS  a fall costs a heart and starts the hurt feedback — hearts 2, hurt timer 0.48
+PASS  the lost heart shows in the HUD — hearts "♥♥♡"
+PASS  the red flash and heart pulse play — flash true, pulse true
+PASS  the hurt cue is scheduled — cues hurt
+PASS  the hurt timer runs out and play continues — hurt 0, mode play
+PASS  the clock no longer overlaps the compass — clock {"left":1220.140625,"right":1258,"top":18,"bottom":38}, compass {"left":607.8203125,"right":672.1796875,"top":14,"bottom":92}
+PASS  the HUD reads its goal, clock, hearts and sound — clock "00:00", compass "6m below"
+errors: none
+
+11/11 checks passed

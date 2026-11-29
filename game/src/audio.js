@@ -5,11 +5,13 @@
 // spent. A short history is kept so a test can see which cues fired.
 
 const NOISE_SECONDS = 1.2;
+const VOLUME = 0.32;
 
 export function createAudio() {
   let ctx = null;
   let master = null;
   let noise = null;
+  let muted = false;
   const history = [];
 
   function unlock() {
@@ -18,7 +20,7 @@ export function createAudio() {
       if (!Ctx) return false;
       ctx = new Ctx();
       master = ctx.createGain();
-      master.gain.value = 0.32;
+      master.gain.value = muted ? 0 : VOLUME;
       master.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume();
@@ -103,6 +105,11 @@ export function createAudio() {
       tone({ freq: 261.63, type: 'sine', at: 0.24, dur: 1.1, gain: 0.12, attack: 0.05 });
       hiss({ at: 0.36, dur: 0.9, gain: 0.05, from: 3200, to: 1200, q: 0.7 });
     },
+    // A heart is spent but the run goes on: a dull, close thud.
+    hurt() {
+      tone({ freq: 140, endFreq: 52, type: 'triangle', dur: 0.34, gain: 0.3 });
+      hiss({ dur: 0.22, gain: 0.12, from: 620, to: 150, q: 1.1 });
+    },
     // The last heart is spent: three notes falling away into the dark.
     lose() {
       [392, 311.13, 233.08].forEach((freq, i) => {
@@ -121,10 +128,23 @@ export function createAudio() {
     return true;
   }
 
+  function setMuted(value) {
+    muted = Boolean(value);
+    if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : VOLUME, ctx.currentTime, 0.02);
+    return muted;
+  }
+
   return {
     unlock,
     play,
     history,
+    setMuted,
+    toggleMuted() {
+      return setMuted(!muted);
+    },
+    get muted() {
+      return muted;
+    },
     get running() {
       return ctx !== null && ctx.state === 'running';
     },
