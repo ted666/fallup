@@ -1,0 +1,21 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ channel: 'chrome' });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+await page.goto('http://localhost:8080/?debug=1&seed=7', { waitUntil: 'load' });
+await page.click('[data-action="start"]');
+await page.waitForTimeout(400);
+const read = () => page.evaluate(() => {
+  const g = window.__fallup;
+  const p = g.player;
+  return { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), grav: p.gravity, onGround: p.onGround, tops: [[0,-1],[0,-2],[0,-3],[0,1]].map(([dx,dz]) => g.world.topBelow(Math.floor(p.x)+dx, Math.floor(p.z)+dz, 30)) };
+});
+console.log('spawn', await read());
+await page.screenshot({ path: 'C:/Users/Ted66/AppData/Local/Temp/spawn.png' });
+await page.keyboard.down('KeyW');
+await page.waitForTimeout(900);
+await page.keyboard.up('KeyW');
+await page.waitForTimeout(200);
+console.log('after W', await read());
+await page.screenshot({ path: 'C:/Users/Ted66/AppData/Local/Temp/after-w.png' });
+await browser.close();

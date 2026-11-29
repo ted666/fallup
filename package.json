@@ -1,0 +1,13 @@
+{
+  "name": "fallup",
+  "private": true,
+  "type": "module",
+  "description": "FALLUP, a voxel sandbox with gravity that turns over at the sky line.",
+  "scripts": {
+    "serve": "node serve.ts",
+    "shots": "node tools/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

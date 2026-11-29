@@ -1,43 +1,71 @@
-// Every tuning number of Pocket Quarry in one place: the world's size, the blocks, the player's
-// body and speed, and how far it reaches. Tiles are the unit of length; seconds the unit of time.
+// FALLUP's tuning numbers and block catalogue, all in one place. Lengths are blocks,
+// times are seconds. One block is one world unit.
 
-/** The fixed simulation step, in seconds. */
+/** The fixed simulation step (s). */
 export const STEP = 1 / 60;
-/** The drawing surface, in pixels; the canvas is scaled to the window. */
-export const VIEW = { width: 1280, height: 720 };
-/** One tile on screen, in pixels. */
-export const TILE = 32;
-/** The world, in tiles. */
-export const WORLD = { width: 72, height: 44, surface: 14 };
-/** How many gems a world hides, and how many lava pools lie at its bottom. */
-export const GEMS = 6;
-export const LAVA_POOLS = 4;
-/** Every this many seconds each loose block with air under it falls one tile: the twist. */
-export const FALL_EVERY = 0.12;
+/** How many blocks the world grid holds: x, y, z. */
+export const WORLD = { sx: 48, sy: 72, sz: 48 };
+/** The edge of one chunk, in blocks: edits rebuild only the chunks they touch. */
+export const CHUNK = 16;
+/** The altitude where gravity turns around: above it you fall up. */
+export const SKY_LINE = 30;
+/** The lower island: a disc of rock whose grass top sits at `surface`. */
+export const GROUND = { center: 24, surface: 12, radius: 16.5 };
+/** The inverted island: rock hanging above, its walkable side facing down. */
+export const INVERTED = { center: 24, underside: 44, radius: 12.5 };
+/** How far below the top of the world a fall has to go before it counts. */
+export const VOID = { below: -24, above: WORLD.sy + 24 };
 
+export const PLAYER = {
+  radius: 0.32,
+  height: 1.78,
+  eye: 1.62,
+  speed: 5.6,
+  accel: 42,
+  jump: 7.6,
+  gravity: 22,
+  reach: 5.6,
+  fallLimit: 46,
+};
+
+export const SHARD_TOTAL = 6;
+export const HEARTS = 3;
+export const SPAWN = { x: GROUND.center + 0.5, y: GROUND.surface, z: GROUND.center + 0.5 };
+
+/** Block ids. Air is 0; every solid id indexes BLOCKS. */
 export const AIR = 0;
-export const GRASS = 1;
-export const DIRT = 2;
-export const STONE = 3;
+export const BLOOM = 1;
+export const LOAM = 2;
+export const SLATE = 3;
 export const SAND = 4;
-export const GEM = 5;
-export const LAVA = 6;
-export const BEDROCK = 7;
+export const AMETHYST = 5;
+export const SUNSHARD = 6;
+export const IVY = 7;
+export const CORE = 8;
+export const BEACON = 9;
 
-/** Each block kind: its name, its flat colour, whether it is solid, and whether it falls when nothing holds it. */
-export const BLOCKS = [
-  { name: 'Air', color: null, solid: false, loose: false },
-  { name: 'Grass', color: '#4f9a3a', solid: true, loose: false },
-  { name: 'Dirt', color: '#8a5a36', solid: true, loose: false },
-  { name: 'Stone', color: '#7b7f87', solid: true, loose: false },
-  { name: 'Sand', color: '#d8c27a', solid: true, loose: true },
-  { name: 'Gem', color: '#43d1e0', solid: true, loose: false },
-  { name: 'Lava', color: '#e2541c', solid: false, loose: false },
-  { name: 'Bedrock', color: '#2c2d33', solid: true, loose: false },
-];
+/**
+ * Each block: its name for the HUD, the atlas tile for each face (top, side, bottom),
+ * whether it blocks movement, and whether it is drawn unlit so it glows in the dusk.
+ * Tiles are indices into the 4x4 procedural atlas in textures.js.
+ */
+export const BLOCKS = {
+  [BLOOM]: { name: 'Bloomturf', solid: true, tiles: { top: 2, side: 1, bottom: 2 } },
+  [LOAM]: { name: 'Loam', solid: true, tiles: { top: 0, side: 0, bottom: 0 } },
+  [SLATE]: { name: 'Slate', solid: true, tiles: { top: 3, side: 3, bottom: 3 } },
+  [SAND]: { name: 'Dusk Sand', solid: true, tiles: { top: 4, side: 4, bottom: 4 } },
+  [AMETHYST]: { name: 'Amethyst', solid: true, tiles: { top: 5, side: 5, bottom: 5 }, glow: false },
+  [SUNSHARD]: { name: 'Sunshard', solid: true, tiles: { top: 6, side: 6, bottom: 6 }, glow: true },
+  [IVY]: { name: 'Hanging Ivy', solid: true, tiles: { top: 7, side: 7, bottom: 7 } },
+  [CORE]: { name: 'Corestone', solid: true, tiles: { top: 8, side: 8, bottom: 8 } },
+  [BEACON]: { name: 'Beacon', solid: true, tiles: { top: 10, side: 9, bottom: 9 }, glow: true },
+};
 
-/** The blocks the player can place, in hotbar order (keys 1 to 3); grass digs out as dirt. */
-export const HOTBAR = [DIRT, SAND, STONE];
+/** The blocks the player may place, by number key. The Beacon joins once all shards are found. */
+export const HOTBAR = [SLATE, SAND, IVY];
 
-export const PLAYER = { width: 0.75, height: 1.7, speed: 6, jump: 11.5, gravity: 32, reach: 4.5 };
-export const BEST_KEY = 'pocket-quarry-best';
+/** Block ids that glow (drawn by the unlit pass). */
+export const GLOWING = new Set([SUNSHARD, BEACON]);
+
+/** An offer of this many blocks or fewer is always a legal step up, so the player can climb. */
+export const STEP_UP = 0.55;
