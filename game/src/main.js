@@ -2,6 +2,7 @@
 // renderer and HUD paint what is there. ?seed=N fixes the world. ?shot=start|play|end stages that
 // scene instead of running the loop, paints it, and sets window.__shotReady for a screenshot.
 import { STEP } from './config.js';
+import { createAudio } from './audio.js';
 import { createGame, MODE_LOST, MODE_PAUSED, MODE_PLAY, MODE_TITLE, MODE_WON } from './game.js';
 import { createHud } from './hud.js';
 import { ACTION_CONFIRM, ACTION_PAUSE, createInput } from './input.js';
@@ -24,12 +25,22 @@ if (!window.THREE) {
 
 function boot() {
   const game = createGame(createRandom(seed));
-  if (params.get('debug') === '1') window.__fallup = game;
+  const audio = createAudio();
+  if (params.get('debug') === '1') {
+    window.__fallup = game;
+    window.__fallupAudio = audio;
+  }
   const renderer = createRenderer(canvas, game.world);
   const hud = createHud();
   const input = createInput(canvas);
 
+  // Browsers only start an audio context inside a gesture, so the first click or key begins it.
+  const wake = () => audio.unlock();
+  window.addEventListener('pointerdown', wake);
+  window.addEventListener('keydown', wake);
+
   hud.onAction((action) => {
+    audio.unlock();
     if (action === 'resume') {
       if (game.run.mode === MODE_PAUSED) game.run.mode = MODE_PLAY;
       input.lock();
@@ -95,6 +106,8 @@ function boot() {
       last = now;
       game.clock.time += dt;
       takeActions(input.takeActions());
+      // A run that has ended hands the mouse back, so the card's button can be clicked.
+      if (game.run.mode !== MODE_PLAY && document.pointerLockElement) document.exitPointerLock();
       accumulator += dt;
       if (game.run.mode === MODE_PLAY) {
         let intent = input.sample();
@@ -110,6 +123,7 @@ function boot() {
       } else {
         accumulator = 0;
       }
+      for (const cue of game.takeEvents()) audio.play(cue);
       renderer.draw(game);
       hud.update(game);
     }

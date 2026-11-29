@@ -58,6 +58,7 @@ export function createHud() {
           <p class="eyebrow">a voxel sandbox with the sky underneath</p>
           <h1>FALLUP</h1>
           <p class="tag">Gravity turns over at the sky line. Stack blocks, climb past it, and the sky drops you onto the island hanging above — then bring six sunshards home.</p>
+          <p class="tag">Three hearts. Fall off the edge and the sky returns you at the spawn, one heart lighter; spend the last and the run is over.</p>
           <p class="controls">WASD walk · Space jump · mouse look · left click mine · right click build · 1–4 pick a block</p>
           <button data-action="start">Step off the ground</button>
         </div>`;
@@ -80,9 +81,9 @@ export function createHud() {
       screen.innerHTML = `
         <div class="card small">
           <p class="eyebrow">the sky kept you</p>
-          <h2>Out of hearts</h2>
-          <p class="tag">${run.shards} of ${SHARD_TOTAL} sunshards · ${formatTime(run.time)}</p>
-          <button data-action="start">Try again</button>
+          <h2>Game Over</h2>
+          <p class="tag">${run.shards} of ${SHARD_TOTAL} sunshards · ${formatTime(run.time)} · all ${HEARTS} hearts spent</p>
+          <button data-action="start">Restart</button>
         </div>`;
     }
   }

@@ -1,0 +1,35 @@
+title card: A VOXEL SANDBOX WITH THE SKY UNDERNEATH FALLUP Gravity turns over at the sky line. Stack blocks, climb past it, and the sky drops you onto the island hanging above — then bring six sunshards home. Three hearts. Fall off the edge and the sky returns you at the spawn, one heart lighter; spend the last and the run is over. WASD walk · Space jump · mouse look · left click mine · right click build · 1–4 pick a block Step off the ground
+audio before any gesture: running = false
+PASS  start begins play with 3 hearts and pointer lock — mode play, hearts 3, locked true
+PASS  audio context runs after the click gesture
+PASS  building a block cues place and fills the aimed cell — cell 24,11,23 now 3, placed 1, cues place
+PASS  mining a block cues break and clears the aimed cell — cell now 0, dug 1, cues break
+lower shard target: 25,6,27
+  reached shard column at 25.37 11.00 27.09
+PASS  sunshard pickup cues pickup and raises the count — shards 1, cues place,break,pickup
+PASS  crossing the sky line flips gravity and cues flip — gravity 1, cues place,break,pickup,flip
+beacon spot aloft: {"tx":26,"tz":29,"b":44}
+PASS  lighting the Beacon cues win and ends the run — mode won, cues place,break,pickup,flip,win
+win card: THE BEACON IS LIT A way home 6 of 6 sunshards · 00:04 · 3 blocks mined, 2 placed Fall again
+second run from 24.50 24.50 hearts 3
+fall 1: hearts 3 -> 2, mode play, at 24.43,11.00,24.28
+PASS  fall 1 costs one heart and respawns at the spawn — hearts 2, offset 0.24
+fall 2: hearts 2 -> 1, mode play, at 24.45,11.00,24.35
+PASS  fall 2 costs one heart and respawns at the spawn — hearts 1, offset 0.15
+fall 3: hearts 1 -> 0, mode lost, at 24.45,-24.34,50.56
+PASS  the third fall reaches Game Over with no hearts left — mode lost, hearts 0
+PASS  Game Over releases the mouse so Restart is clickable — card "THE SKY KEPT YOU Game Over 0 of 6 sunshards · 00:17 · all 3 hearts spent Restart"
+PASS  the lose cue fired on the last heart — cues place,break,pickup,flip,win,lose
+PASS  the Game Over card offers Restart
+PASS  Restart returns to play at the spawn — mode play, pos 24.50,11.00,24.50
+PASS  Restart restores all three hearts — hearts 3
+PASS  Restart clears shards, beacon, mining and building counters — shards 0, beacon false, dug 0, placed 0
+PASS  Restart resets the clock and the message line — time 0.50, message ""
+PASS  Restart strips the Beacon from the hotbar — hotbar 3 slots, slot 0
+PASS  Restart regenerates solid ground under the spawn
+PASS  the run is playable after Restart
+
+final state: {"mode":"play","hearts":3,"shards":0,"time":0.58,"pos":[24.5,11,24.5],"audioRunning":true,"cues":["place","break","pickup","flip","win","lose"]}
+errors: none
+
+20/20 checks passed

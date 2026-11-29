@@ -34,6 +34,17 @@ export function createGame(random) {
   };
   let digClock = 0;
   let placeClock = 0;
+  const events = [];
+
+  /** Queue one sound cue for the frame loop to play; the rules stay free of any audio API. */
+  function emit(name) {
+    events.push(name);
+  }
+
+  /** The sound cues queued since the last call, in order. */
+  function takeEvents() {
+    return events.splice(0, events.length);
+  }
 
   function hotbar() {
     return run.beacon ? [...HOTBAR, BEACON] : HOTBAR;
@@ -67,6 +78,7 @@ export function createGame(random) {
     });
     digClock = 0;
     placeClock = 0;
+    events.length = 0;
     respawn();
   }
 
@@ -81,8 +93,10 @@ export function createGame(random) {
     const id = world.dig(target.x, target.y, target.z);
     if (id === AIR) return false;
     run.dug += 1;
+    emit('break');
     if (id === SUNSHARD) {
       run.shards += 1;
+      emit('pickup');
       if (run.shards >= SHARD_TOTAL && !run.beacon) {
         run.beacon = true;
         run.slot = HOTBAR.length;
@@ -115,7 +129,9 @@ export function createGame(random) {
     }
     if (!world.place(target.px, target.py, target.pz, id)) return false;
     run.placed += 1;
+    emit('place');
     if (id === BEACON) {
+      emit('win');
       run.mode = MODE_WON;
       run.target = null;
       run.beaconAt = { x: target.px + 0.5, y: target.py + 0.5, z: target.pz + 0.5 };
@@ -130,6 +146,7 @@ export function createGame(random) {
       run.hearts = 0;
       run.mode = MODE_LOST;
       run.target = null;
+      emit('lose');
       return;
     }
     respawn();
@@ -140,7 +157,9 @@ export function createGame(random) {
   function step(dt, intent) {
     if (run.mode !== MODE_PLAY) return;
     run.time += dt;
+    const gravityBefore = actor.player.gravity;
     actor.step(intent, dt);
+    if (actor.player.gravity !== gravityBefore) emit('flip');
     run.target = actor.aim();
     digClock = Math.max(0, digClock - dt);
     placeClock = Math.max(0, placeClock - dt);
@@ -175,5 +194,6 @@ export function createGame(random) {
     hotbar,
     say,
     respawn,
+    takeEvents,
   };
 }
